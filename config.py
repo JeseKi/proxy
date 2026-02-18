@@ -10,6 +10,7 @@ class Settings(BaseSettings):
 
     target_domain: str = Field(alias="target_domain")
     port: int = Field(default=8000, alias="port")
+    timeout: float = Field(default=30.0, alias="timeout")
 
     @field_validator("target_domain")
     @classmethod

@@ -99,9 +99,10 @@ class TrafficLogger:
 async def lifespan(app: FastAPI):
     start_time = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
+    settings = get_settings()
     app.state.client = httpx.AsyncClient(
         follow_redirects=False,
-        timeout=httpx.Timeout(30.0),
+        timeout=httpx.Timeout(settings.timeout),
     )
     app.state.traffic_logger = TrafficLogger(start_time=start_time)
     try:
