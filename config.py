@@ -8,9 +8,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
-    target_domain: str = Field(alias="target_domain")
+    target_domain: str = Field(default="", alias="target_domain")
     port: int = Field(default=8000, alias="port")
     timeout: float = Field(default=30.0, alias="timeout")
+    log_traffic: bool = Field(default=True, alias="log_traffic")
 
     @field_validator("target_domain")
     @classmethod

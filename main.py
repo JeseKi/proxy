@@ -104,7 +104,7 @@ async def lifespan(app: FastAPI):
         follow_redirects=False,
         timeout=httpx.Timeout(settings.timeout),
     )
-    app.state.traffic_logger = TrafficLogger(start_time=start_time)
+    app.state.traffic_logger = TrafficLogger(start_time=start_time) if settings.log_traffic else None
     try:
         yield
     finally:
@@ -176,7 +176,8 @@ async def proxy(request: Request, full_path: str = "") -> Response:
                 "body": serialize_body(response_body),
             },
         }
-        await traffic_logger.write(record)
+        if traffic_logger:
+            await traffic_logger.write(record)
 
         return Response(
             content=response_body,
@@ -190,7 +191,8 @@ async def proxy(request: Request, full_path: str = "") -> Response:
             "duration_ms": duration_ms,
             "error": {"type": type(exc).__name__, "message": str(exc)},
         }
-        await traffic_logger.write(record)
+        if traffic_logger:
+            await traffic_logger.write(record)
         return JSONResponse(
             status_code=502,
             content={"detail": "Bad Gateway", "error": str(exc)},
